@@ -34,7 +34,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const hide = useCallback(() => {
     translateY.value = withTiming(-80, { duration: 300 }, (finished) => {
       if (finished) {
-        runOnJS(setToast)((prev) => ({ ...prev, visible: false }));
+        runOnJS(setToast)((prev: ToastState) => ({ ...prev, visible: false }));
       }
     });
   }, [translateY]);

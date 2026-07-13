@@ -1,4 +1,6 @@
+import "../global.css";
 // Root layout — wraps entire app in AuthProvider and handles login/logout redirects
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
 import { View, ActivityIndicator } from 'react-native';
 import { Slot, useRouter, useSegments } from 'expo-router';
@@ -49,12 +51,16 @@ function AuthRedirectGuard() {
 
 export default function RootLayout() {
   return (
-    <AuthProvider>
-      <UserProgressProvider>
-        <ToastProvider>
-          <AuthRedirectGuard />
-        </ToastProvider>
-      </UserProgressProvider>
-    </AuthProvider>
+    <SafeAreaProvider>
+      <AuthProvider>
+        <UserProgressProvider>
+          <ToastProvider>
+            <AuthRedirectGuard />
+          </ToastProvider>
+        </UserProgressProvider>
+      </AuthProvider>
+    </SafeAreaProvider>
   );
 }
+
+

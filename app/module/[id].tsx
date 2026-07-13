@@ -1,7 +1,8 @@
 // Shows the full lesson content for a single module
 // User reads the content then taps "Take the Quiz" at the bottom
 import { useEffect } from 'react';
-import { SafeAreaView, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { modules } from '../../src/data/modules';
@@ -17,7 +18,7 @@ export default function ModuleDetailScreen() {
 
   // Reading a module completes daily mission 3
   useEffect(() => {
-    supabase.rpc('complete_mission', { p_mission_number: 3 }).catch(() => {});
+    supabase.rpc('complete_mission', { p_mission_number: 3 }).then(() => { }, () => { });
   }, []);
 
   if (!module) {

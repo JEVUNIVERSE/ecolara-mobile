@@ -54,7 +54,7 @@ export default function HomeScreen() {
         style={{
           marginHorizontal: 16,
           marginTop: 16,
-          backgroundColor: '#1a3a28',
+          backgroundColor: '#3a261aff',
           borderRadius: 24,
           padding: 20,
           borderWidth: 0.5,

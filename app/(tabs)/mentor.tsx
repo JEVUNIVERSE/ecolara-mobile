@@ -7,12 +7,12 @@ import {
   Image,
   KeyboardAvoidingView,
   Platform,
-  SafeAreaView,
   Text,
   TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Bot, Leaf, Send } from 'lucide-react-native';
 import Animated, {
@@ -99,7 +99,7 @@ export default function MentorScreen() {
     // Award 5 bonus EcoPoints once per day (server handles deduplication)
     if (!awardedPoints.current) {
       awardedPoints.current = true;
-      supabase.rpc('award_mentor_points').catch(() => {});
+      supabase.rpc('award_mentor_points').then(() => { }, () => { });
     }
 
     try {

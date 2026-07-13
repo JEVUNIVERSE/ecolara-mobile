@@ -9,7 +9,7 @@ interface LeaderboardEntry {
   user_id: string;
   total_points: number;
   level: number;
-  profiles: { display_name: string };
+  profiles: { display_name: string } | { display_name: string }[];
 }
 
 /** Animated skeleton row while leaderboard loads */
@@ -127,6 +127,10 @@ export default function RankingsScreen() {
             const rank = i + 1;
             const isMe = entry.user_id === user?.id;
 
+            const displayName = Array.isArray(entry.profiles)
+              ? entry.profiles[0]?.display_name
+              : entry.profiles?.display_name;
+
             return (
               <View
                 key={entry.user_id}
@@ -154,7 +158,7 @@ export default function RankingsScreen() {
 
                 <View style={{ flex: 1 }}>
                   <Text style={{ color: 'white', fontWeight: '600', fontSize: 15 }}>
-                    {entry.profiles.display_name}
+                    {displayName}
                   </Text>
                   <Text style={{ color: '#166534', fontSize: 12, marginTop: 2 }}>
                     Level {entry.level}

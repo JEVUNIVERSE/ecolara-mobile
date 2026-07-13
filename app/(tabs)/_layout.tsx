@@ -1,7 +1,7 @@
 // Bottom tab navigator — 6 tabs for main app navigation
 // Uses Expo Router Tabs component with lucide-react-native icons
 import { Tabs } from 'expo-router';
-import { House, BookOpen, Bot, CheckSquare, Trophy, User } from 'lucide-react-native';
+import { Home, BookOpen, Bot, CheckSquare, Trophy, User } from 'lucide-react-native';
 
 export default function TabsLayout() {
   return (
@@ -23,7 +23,7 @@ export default function TabsLayout() {
         name="home"
         options={{
           title: 'Home',
-          tabBarIcon: ({ color, size }) => <House color={color} size={size} />,
+          tabBarIcon: ({ color, size }) => <Home color={color} size={size} />,
         }}
       />
       <Tabs.Screen

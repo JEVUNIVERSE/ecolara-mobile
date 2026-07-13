@@ -151,11 +151,11 @@ export function UserProgressProvider({ children }: { children: React.ReactNode }
     const result = parseQuizResponse(data, correct, total);
 
     // Mission 1: complete any quiz today
-    await supabase.rpc('complete_mission', { p_mission_number: 1 }).catch(() => {});
+    await supabase.rpc('complete_mission', { p_mission_number: 1 }).then(() => {}, () => {});
 
     // Mission 2: score above 70% on a quiz
     if (result.percentage > 70) {
-      await supabase.rpc('complete_mission', { p_mission_number: 2 }).catch(() => {});
+      await supabase.rpc('complete_mission', { p_mission_number: 2 }).then(() => {}, () => {});
     }
 
     await refresh();
