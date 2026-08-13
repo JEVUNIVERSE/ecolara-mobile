@@ -10,7 +10,7 @@
     ],
     "backgroundColor": "#0D2818",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/ecolara-logo.png",
     "userInterfaceStyle": "dark",
     "splash": {
       "backgroundColor": "#0D2818"
@@ -21,15 +21,30 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0D2818",
-        "foregroundImage": "./assets/android-icon-foreground.png",
+        "foregroundImage": "./assets/ecolara-logo.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.jevuniverse.ecolara"
     },
     "plugins": [
       "expo-router",
-      "expo-asset"
-    ]
+      "expo-asset",
+      "expo-web-browser"
+    ],
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "32887991-b664-419c-a68c-b7ead7789de2"
+      }
+    },
+    "owner": "jevuniverse",
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/32887991-b664-419c-a68c-b7ead7789de2"
+    }
   }
 }
