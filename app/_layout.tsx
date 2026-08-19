@@ -1,4 +1,3 @@
-import "../global.css";
 // Root layout — wraps entire app in AuthProvider and handles login/logout redirects
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { useEffect } from 'react';
@@ -36,12 +35,12 @@ function AuthRedirectGuard() {
       <View
         style={{
           flex: 1,
-          backgroundColor: '#0D2818',
+          backgroundColor: '#0B2B1B',
           alignItems: 'center',
           justifyContent: 'center',
         }}
       >
-        <ActivityIndicator color="#22c55e" size="large" />
+        <ActivityIndicator color="#34D399" size="large" />
       </View>
     );
   }
@@ -62,5 +61,3 @@ export default function RootLayout() {
     </SafeAreaProvider>
   );
 }
-
-

@@ -1,8 +1,8 @@
-// Daily missions — 3 tasks that reset every midnight and reward EcoPoints
 import { useEffect, useRef, useState } from 'react';
-import { Animated, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { Animated, RefreshControl, ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import { Check, Flame } from 'lucide-react-native';
 import type { Tables } from '../../src/integrations/supabase/types';
 import { supabase } from '../../src/integrations/supabase/client';
 
@@ -39,10 +39,12 @@ function SkeletonCard() {
     <Animated.View
       style={{
         opacity,
-        backgroundColor: '#1a3a28',
+        backgroundColor: '#16422B',
         borderRadius: 20,
-        height: 80,
+        height: 84,
         marginBottom: 12,
+        borderWidth: 1,
+        borderColor: 'rgba(52, 211, 153, 0.2)',
       }}
     />
   );
@@ -52,15 +54,24 @@ export default function MissionsScreen() {
   const router = useRouter();
   const [missions, setMissions] = useState<DailyMission | null>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const insets = useSafeAreaInsets();
+
+  const loadMissions = async () => {
+    const { data } = await supabase.rpc('get_or_create_daily_missions');
+    setMissions(data);
+    setLoading(false);
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await loadMissions();
+    setRefreshing(false);
+  };
 
   // Fetch or create today's mission row on mount
   useEffect(() => {
-    const load = async () => {
-      const { data } = await supabase.rpc('get_or_create_daily_missions');
-      setMissions(data);
-      setLoading(false);
-    };
-    load();
+    loadMissions();
   }, []);
 
   const completedCount = [
@@ -78,7 +89,15 @@ export default function MissionsScreen() {
   const todayLabel = new Date().toLocaleDateString('en-NG', { month: 'long', day: 'numeric' });
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#0D2818' }} contentContainerStyle={{ paddingBottom: 40 }}>
+    <View style={{ flex: 1, backgroundColor: '#0B2B1B' }}>
+      <View style={{ backgroundColor: '#071E13', paddingTop: insets.top }} />
+      <ScrollView
+        style={{ flex: 1, backgroundColor: '#0B2B1B' }}
+        contentContainerStyle={{ paddingBottom: 40 + insets.bottom }}
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#34D399" colors={['#34D399']} />
+        }
+      >
       {/* Header */}
       <View
         style={{
@@ -90,18 +109,20 @@ export default function MissionsScreen() {
         }}
       >
         <View>
-          <Text style={{ color: 'white', fontSize: 22, fontWeight: 'bold' }}>Eco Missions</Text>
-          <Text style={{ color: '#86efac', fontSize: 13, marginTop: 2 }}>Resets daily at midnight</Text>
+          <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: 'bold' }}>Eco Missions</Text>
+          <Text style={{ color: '#A7F3D0', fontSize: 13, marginTop: 3 }}>Resets daily at midnight</Text>
         </View>
         <View
           style={{
-            backgroundColor: '#052e16',
+            backgroundColor: '#071E13',
             borderRadius: 20,
-            paddingHorizontal: 12,
-            paddingVertical: 6,
+            paddingHorizontal: 14,
+            paddingVertical: 7,
+            borderWidth: 0.5,
+            borderColor: 'rgba(52, 211, 153, 0.3)',
           }}
         >
-          <Text style={{ color: '#22c55e', fontSize: 12, fontWeight: '600' }}>{todayLabel}</Text>
+          <Text style={{ color: '#34D399', fontSize: 12, fontWeight: 'bold' }}>{todayLabel}</Text>
         </View>
       </View>
 
@@ -126,58 +147,64 @@ export default function MissionsScreen() {
               <View
                 key={mission.number}
                 style={{
-                  backgroundColor: '#1a3a28',
-                  borderRadius: 20,
+                  backgroundColor: '#16422B',
+                  borderRadius: 22,
                   padding: 16,
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 12,
+                  gap: 14,
                   marginBottom: 12,
                   borderWidth: 1,
-                  borderColor: isDone ? 'rgba(34,197,94,0.25)' : 'rgba(20,83,45,0.25)',
+                  borderColor: isDone ? 'rgba(52, 211, 153, 0.4)' : 'rgba(52, 211, 153, 0.2)',
+                  shadowColor: '#000',
+                  shadowOffset: { width: 0, height: 2 },
+                  shadowOpacity: 0.2,
+                  shadowRadius: 4,
+                  elevation: 2,
                 }}
               >
                 {isDone ? (
                   <View
                     style={{
-                      width: 36,
-                      height: 36,
-                      backgroundColor: '#22c55e',
-                      borderRadius: 18,
+                      width: 40,
+                      height: 40,
+                      backgroundColor: '#10B981',
+                      borderRadius: 20,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
                   >
-                    <Check size={20} color="white" />
+                    <Check size={22} color="#FFFFFF" />
                   </View>
                 ) : (
                   <View
                     style={{
-                      width: 36,
-                      height: 36,
+                      width: 40,
+                      height: 40,
                       borderWidth: 2,
-                      borderColor: '#166534',
-                      borderRadius: 18,
+                      borderColor: 'rgba(52, 211, 153, 0.4)',
+                      borderRadius: 20,
+                      backgroundColor: '#071E13',
                     }}
                   />
                 )}
 
                 <View style={{ flex: 1 }}>
-                  <Text style={{ color: 'white', fontWeight: '600', fontSize: 14 }}>{mission.title}</Text>
-                  <Text style={{ color: '#fbbf24', fontSize: 12, marginTop: 2 }}>
+                  <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 15 }}>{mission.title}</Text>
+                  <Text style={{ color: '#FBBF24', fontSize: 13, fontWeight: 'bold', marginTop: 3 }}>
                     +{mission.reward} EcoPoints
                   </Text>
                 </View>
 
                 {isDone ? (
-                  <Text style={{ color: '#22c55e', fontWeight: 'bold', fontSize: 14 }}>Done ✓</Text>
+                  <Text style={{ color: '#34D399', fontWeight: 'bold', fontSize: 14 }}>Done ✓</Text>
                 ) : mission.autoComplete ? (
-                  <Text style={{ color: '#166534', fontSize: 11, textAlign: 'right' }}>
+                  <Text style={{ color: '#A7F3D0', fontSize: 12, textAlign: 'right' }}>
                     Auto-completes{'\n'}on quiz
                   </Text>
                 ) : (
                   <TouchableOpacity onPress={() => router.push(mission.ctaRoute!)}>
-                    <Text style={{ color: '#22c55e', fontSize: 13, fontWeight: '600' }}>
+                    <Text style={{ color: '#34D399', fontSize: 14, fontWeight: 'bold' }}>
                       Go to Learn →
                     </Text>
                   </TouchableOpacity>
@@ -193,26 +220,29 @@ export default function MissionsScreen() {
         <View
           style={{
             marginHorizontal: 16,
-            marginTop: 20,
-            backgroundColor: '#1a3a28',
+            marginTop: 18,
+            backgroundColor: '#16422B',
             borderRadius: 24,
             padding: 20,
-            borderWidth: 0.5,
-            borderColor: 'rgba(20,83,45,0.5)',
+            borderWidth: 1,
+            borderColor: 'rgba(52, 211, 153, 0.25)',
           }}
         >
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-            <Text style={{ color: 'white', fontWeight: '600', fontSize: 15 }}>
-              {completedCount}/3 missions today
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+            <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 }}>
+              {completedCount}/3 missions completed today
             </Text>
-            <Text style={{ color: '#86efac', fontSize: 12 }}>+{ptsEarned} pts earned</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Flame size={16} color="#F97316" />
+              <Text style={{ color: '#A7F3D0', fontSize: 13, fontWeight: 'bold' }}>+{ptsEarned} pts</Text>
+            </View>
           </View>
-          <View style={{ height: 8, backgroundColor: '#052e16', borderRadius: 4, marginTop: 12 }}>
+          <View style={{ height: 8, backgroundColor: '#071E13', borderRadius: 4, marginTop: 14, overflow: 'hidden' }}>
             <View
               style={{
                 width: `${(completedCount / 3) * 100}%`,
                 height: 8,
-                backgroundColor: '#22c55e',
+                backgroundColor: '#34D399',
                 borderRadius: 4,
               }}
             />
@@ -220,5 +250,6 @@ export default function MissionsScreen() {
         </View>
       )}
     </ScrollView>
+    </View>
   );
 }

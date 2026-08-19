@@ -2,21 +2,26 @@
 // Uses Expo Router Tabs component with lucide-react-native icons
 import { Tabs } from 'expo-router';
 import { Home, BookOpen, Bot, CheckSquare, Trophy, User } from 'lucide-react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 8);
+
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
         tabBarStyle: {
-          backgroundColor: '#0a1f10', // Darkest green for tab bar
-          borderTopColor: '#1a3a28',
-          height: 60,
-          paddingBottom: 8,
+          backgroundColor: '#071E13', // Deep gamified surface for tab bar
+          borderTopColor: 'rgba(52, 211, 153, 0.2)',
+          height: 56 + bottomInset,
+          paddingBottom: bottomInset,
+          paddingTop: 6,
         },
-        tabBarActiveTintColor: '#22c55e', // Bright green when selected
-        tabBarInactiveTintColor: 'rgba(74, 222, 128, 0.5)', // Muted green when unselected
-        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+        tabBarActiveTintColor: '#34D399', // Bright neon mint green when selected
+        tabBarInactiveTintColor: 'rgba(167, 243, 208, 0.6)', // High-contrast soft mint when unselected
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600', marginTop: 2 },
       }}
     >
       <Tabs.Screen

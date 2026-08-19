@@ -4,12 +4,11 @@
 import { useEffect, useRef } from 'react';
 import {
   Animated,
-  Image,
-  SafeAreaView,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Flame, Star, Trophy } from 'lucide-react-native';
 import AnimatedReanimated, {
@@ -62,7 +61,7 @@ export default function SplashScreen() {
   }, [user, router]);
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#0D2818' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#0B2B1B' }}>
       <View
         style={{
           flex: 1,
@@ -75,12 +74,12 @@ export default function SplashScreen() {
         <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
           <AnimatedReanimated.Image
             source={logo}
-            style={[{ width: 160, height: 160, resizeMode: 'contain' }, logoAnimatedStyle]}
+            style={[{ width: 170, height: 170, resizeMode: 'contain' }, logoAnimatedStyle]}
           />
-          <Text style={{ fontSize: 28, fontWeight: 'bold', color: 'white', marginTop: 16 }}>
+          <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#FFFFFF', marginTop: 18, letterSpacing: 0.5 }}>
             EcoLara
           </Text>
-          <Text style={{ fontSize: 14, color: '#86efac', marginTop: 4 }}>
+          <Text style={{ fontSize: 15, color: '#A7F3D0', marginTop: 4, fontWeight: '500' }}>
             Gamified Climate Action Platform
           </Text>
 
@@ -90,31 +89,31 @@ export default function SplashScreen() {
               flexDirection: 'row',
               flexWrap: 'wrap',
               justifyContent: 'center',
-              gap: 8,
-              marginTop: 20,
+              gap: 10,
+              marginTop: 24,
             }}
           >
             {[
-              { icon: Flame, color: '#f97316', label: 'Eco Streak' },
-              { icon: Star, color: '#fbbf24', label: 'EcoPoints' },
-              { icon: Trophy, color: '#22c55e', label: 'Badges' },
-            ].map(({ icon: Icon, color, label }) => (
+              { icon: Flame, color: '#F97316', bg: 'rgba(249, 115, 22, 0.15)', border: 'rgba(249, 115, 22, 0.4)', label: 'Eco Streak' },
+              { icon: Star, color: '#FBBF24', bg: 'rgba(251, 191, 36, 0.15)', border: 'rgba(251, 191, 36, 0.4)', label: 'EcoPoints' },
+              { icon: Trophy, color: '#34D399', bg: 'rgba(52, 211, 153, 0.15)', border: 'rgba(52, 211, 153, 0.4)', label: 'Badges' },
+            ].map(({ icon: Icon, color, bg, border, label }) => (
               <View
                 key={label}
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  gap: 4,
-                  backgroundColor: 'rgba(20,83,45,0.6)',
+                  gap: 6,
+                  backgroundColor: bg,
                   borderRadius: 20,
-                  paddingHorizontal: 12,
-                  paddingVertical: 6,
-                  borderWidth: 0.5,
-                  borderColor: '#166534',
+                  paddingHorizontal: 14,
+                  paddingVertical: 7,
+                  borderWidth: 1,
+                  borderColor: border,
                 }}
               >
-                <Icon size={12} color={color} />
-                <Text style={{ fontSize: 11, color: '#86efac' }}>{label}</Text>
+                <Icon size={14} color={color} />
+                <Text style={{ fontSize: 12, color: '#FFFFFF', fontWeight: 'bold' }}>{label}</Text>
               </View>
             ))}
           </View>
@@ -133,33 +132,38 @@ export default function SplashScreen() {
         >
           <TouchableOpacity
             style={{
-              backgroundColor: '#22c55e',
-              height: 52,
+              backgroundColor: '#10B981',
+              height: 54,
               borderRadius: 20,
               alignItems: 'center',
               justifyContent: 'center',
+              shadowColor: '#10B981',
+              shadowOffset: { width: 0, height: 4 },
+              shadowOpacity: 0.3,
+              shadowRadius: 5,
+              elevation: 4,
             }}
             onPress={() => router.replace('/auth?mode=signup')}
           >
-            <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>Get Started</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 17 }}>Get Started</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
             style={{
               borderWidth: 1.5,
-              borderColor: '#166534',
-              height: 52,
+              borderColor: 'rgba(52, 211, 153, 0.4)',
+              height: 54,
               borderRadius: 20,
-              backgroundColor: 'transparent',
+              backgroundColor: '#16422B',
               alignItems: 'center',
               justifyContent: 'center',
             }}
             onPress={() => router.replace('/auth?mode=login')}
           >
-            <Text style={{ color: '#86efac', fontWeight: '600', fontSize: 16 }}>Log In</Text>
+            <Text style={{ color: '#34D399', fontWeight: 'bold', fontSize: 17 }}>Log In</Text>
           </TouchableOpacity>
 
-          <Text style={{ color: '#166534', fontSize: 12, textAlign: 'center', marginTop: 4 }}>
+          <Text style={{ color: '#A7F3D0', fontSize: 13, textAlign: 'center', marginTop: 6, fontWeight: '500' }}>
             Learn. Earn. Protect the Planet.
           </Text>
         </Animated.View>

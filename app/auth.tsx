@@ -26,6 +26,7 @@ import {
   User,
 } from 'lucide-react-native';
 import { useAuth } from '../src/hooks/useAuth';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 const logo = require('../assets/ecolara-logo.png');
 
@@ -34,7 +35,8 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export default function AuthScreen() {
   const router = useRouter();
   const { mode } = useLocalSearchParams<{ mode?: string }>();
-  const { signIn, signUp, resetPassword, resendVerification } = useAuth();
+  const { signIn, signUp, resetPassword, resendVerification, signInWithGoogle } = useAuth();
+  const insets = useSafeAreaInsets();
 
   const [isLogin, setIsLogin] = useState(mode !== 'signup');
   const [email, setEmail] = useState('');
@@ -48,7 +50,6 @@ export default function AuthScreen() {
   const [showForgotPassword, setShowForgotPassword] = useState(false);
   const [forgotEmail, setForgotEmail] = useState('');
 
-  /** Validate form fields before submit */
   const validate = () => {
     const next = { email: '', password: '', name: '' };
     if (!EMAIL_REGEX.test(email)) next.email = 'Enter a valid email address';
@@ -58,7 +59,6 @@ export default function AuthScreen() {
     return !next.email && !next.password && !next.name;
   };
 
-  /** Handle login or sign-up submit */
   const handleSubmit = async () => {
     if (!validate()) return;
     setLoading(true);
@@ -84,7 +84,6 @@ export default function AuthScreen() {
     }
   };
 
-  /** Send password reset email */
   const handleForgotPassword = async () => {
     if (!EMAIL_REGEX.test(forgotEmail)) {
       Alert.alert('Invalid email', 'Please enter a valid email address.');
@@ -101,37 +100,43 @@ export default function AuthScreen() {
     }
   };
 
-  /** Google OAuth placeholder — full OAuth requires expo-auth-session setup */
-  const handleGoogleSignIn = () => {
-    Alert.alert('Coming soon', 'Google sign-in will be available in a future update.');
+  /** Handle Google sign-in */
+  const handleGoogleSignIn = async () => {
+    setLoading(true);
+    const { error } = await signInWithGoogle();
+    setLoading(false);
+    if (error) {
+      Alert.alert('Google sign-in failed', error);
+    } else {
+      router.replace('/(tabs)/home');
+    }
   };
 
-  // Email verification success state
   if (pendingEmail) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0D2818', padding: 24, justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#0B2B1B', padding: 24, justifyContent: 'center' }}>
         <View
           style={{
-            backgroundColor: '#1a3a28',
+            backgroundColor: '#16422B',
             borderRadius: 24,
             padding: 24,
-            borderWidth: 0.5,
-            borderColor: 'rgba(20,83,45,0.5)',
+            borderWidth: 1,
+            borderColor: 'rgba(52, 211, 153, 0.25)',
           }}
         >
-          <MailCheck size={48} color="#22c55e" style={{ alignSelf: 'center' }} />
+          <MailCheck size={52} color="#34D399" style={{ alignSelf: 'center' }} />
           <Text
             style={{
-              fontSize: 20,
+              fontSize: 22,
               fontWeight: 'bold',
-              color: 'white',
+              color: '#FFFFFF',
               textAlign: 'center',
               marginTop: 16,
             }}
           >
             Check your inbox
           </Text>
-          <Text style={{ color: '#86efac', textAlign: 'center', marginTop: 12 }}>
+          <Text style={{ color: '#A7F3D0', textAlign: 'center', marginTop: 10, fontSize: 14 }}>
             We sent a verification link to {pendingEmail}
           </Text>
 
@@ -139,11 +144,12 @@ export default function AuthScreen() {
             style={{
               marginTop: 24,
               borderWidth: 1.5,
-              borderColor: '#166534',
+              borderColor: 'rgba(52, 211, 153, 0.4)',
               height: 52,
               borderRadius: 20,
               alignItems: 'center',
               justifyContent: 'center',
+              backgroundColor: '#071E13',
             }}
             onPress={async () => {
               setLoading(true);
@@ -152,49 +158,48 @@ export default function AuthScreen() {
               Alert.alert(error ? 'Error' : 'Sent', error ?? 'Verification email resent.');
             }}
           >
-            <Text style={{ color: '#86efac', fontWeight: '600', fontSize: 16 }}>Resend email</Text>
+            <Text style={{ color: '#34D399', fontWeight: 'bold', fontSize: 16 }}>Resend email</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={{ marginTop: 12 }}
+            style={{ marginTop: 14 }}
             onPress={() => {
               setPendingEmail(null);
               setIsLogin(true);
             }}
           >
-            <Text style={{ color: '#22c55e', fontSize: 14, textAlign: 'center' }}>Back to login</Text>
+            <Text style={{ color: '#34D399', fontSize: 14, textAlign: 'center', fontWeight: '600' }}>Back to login</Text>
           </TouchableOpacity>
         </View>
       </View>
     );
   }
 
-  // Forgot password inline form
   if (showForgotPassword) {
     return (
-      <View style={{ flex: 1, backgroundColor: '#0D2818', padding: 24, justifyContent: 'center' }}>
+      <View style={{ flex: 1, backgroundColor: '#0B2B1B', padding: 24, justifyContent: 'center' }}>
         <TouchableOpacity onPress={() => setShowForgotPassword(false)} style={{ marginBottom: 24 }}>
-          <ArrowLeft color="#22c55e" size={20} />
+          <ArrowLeft color="#34D399" size={22} />
         </TouchableOpacity>
-        <Text style={{ fontSize: 24, fontWeight: 'bold', color: 'white' }}>Reset password</Text>
-        <Text style={{ color: '#86efac', marginTop: 8 }}>
+        <Text style={{ fontSize: 26, fontWeight: 'bold', color: '#FFFFFF' }}>Reset password</Text>
+        <Text style={{ color: '#A7F3D0', marginTop: 8, fontSize: 14 }}>
           Enter your email and we will send a reset link.
         </Text>
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            borderBottomWidth: 1,
-            borderColor: '#166534',
+            borderBottomWidth: 1.5,
+            borderColor: 'rgba(52, 211, 153, 0.4)',
             paddingVertical: 12,
             marginTop: 24,
           }}
         >
-          <Mail size={18} color="#22c55e" />
+          <Mail size={20} color="#34D399" />
           <TextInput
-            style={{ flex: 1, marginLeft: 12, color: 'white', fontSize: 15 }}
+            style={{ flex: 1, marginLeft: 12, color: '#FFFFFF', fontSize: 15 }}
             placeholder="Email address"
-            placeholderTextColor="#166534"
+            placeholderTextColor="#A7F3D0"
             keyboardType="email-address"
             autoCapitalize="none"
             value={forgotEmail}
@@ -203,20 +208,25 @@ export default function AuthScreen() {
         </View>
         <TouchableOpacity
           style={{
-            marginTop: 24,
-            backgroundColor: '#22c55e',
+            marginTop: 28,
+            backgroundColor: '#10B981',
             height: 52,
             borderRadius: 20,
             alignItems: 'center',
             justifyContent: 'center',
+            shadowColor: '#10B981',
+            shadowOffset: { width: 0, height: 3 },
+            shadowOpacity: 0.3,
+            shadowRadius: 4,
+            elevation: 3,
           }}
           onPress={handleForgotPassword}
           disabled={loading}
         >
           {loading ? (
-            <ActivityIndicator color="white" size="small" />
+            <ActivityIndicator color="#FFFFFF" size="small" />
           ) : (
-            <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>Send reset link</Text>
+            <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 }}>Send reset link</Text>
           )}
         </TouchableOpacity>
       </View>
@@ -225,45 +235,48 @@ export default function AuthScreen() {
 
   return (
     <KeyboardAvoidingView
-      style={{ flex: 1, backgroundColor: '#0D2818' }}
+      style={{ flex: 1, backgroundColor: '#0B2B1B' }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1 }}>
-        {/* Header */}
-        <View style={{ paddingTop: 48, paddingHorizontal: 20 }}>
+        <View style={{ paddingTop: insets.top > 0 ? insets.top + 16 : 48, paddingHorizontal: 20 }}>
           <TouchableOpacity onPress={() => router.back()}>
-            <ArrowLeft color="#22c55e" size={20} />
+            <ArrowLeft color="#34D399" size={22} />
           </TouchableOpacity>
           <Image
             source={logo}
-            style={{ width: 80, height: 80, resizeMode: 'contain', alignSelf: 'center', marginTop: 16 }}
+            style={{ width: 84, height: 84, resizeMode: 'contain', alignSelf: 'center', marginTop: 12 }}
           />
           <Text
             style={{
-              fontSize: 24,
+              fontSize: 26,
               fontWeight: 'bold',
-              color: 'white',
+              color: '#FFFFFF',
               textAlign: 'center',
               marginTop: 12,
             }}
           >
             {isLogin ? 'Welcome Back' : 'Join the Mission'}
           </Text>
-          <Text style={{ fontSize: 14, color: '#86efac', textAlign: 'center', marginTop: 4 }}>
+          <Text style={{ fontSize: 14, color: '#A7F3D0', textAlign: 'center', marginTop: 4, fontWeight: '500' }}>
             {isLogin ? 'Continue your climate journey' : 'Start your climate education journey'}
           </Text>
         </View>
 
-        {/* Form card */}
         <View
           style={{
             marginHorizontal: 16,
-            marginTop: 20,
-            backgroundColor: '#1a3a28',
+            marginTop: 22,
+            backgroundColor: '#16422B',
             borderRadius: 24,
             padding: 24,
-            borderWidth: 0.5,
-            borderColor: 'rgba(20,83,45,0.5)',
+            borderWidth: 1,
+            borderColor: 'rgba(52, 211, 153, 0.25)',
+            shadowColor: '#000',
+            shadowOffset: { width: 0, height: 4 },
+            shadowOpacity: 0.3,
+            shadowRadius: 6,
+            elevation: 4,
           }}
         >
           {!isLogin && (
@@ -272,22 +285,22 @@ export default function AuthScreen() {
                 style={{
                   flexDirection: 'row',
                   alignItems: 'center',
-                  borderBottomWidth: 1,
-                  borderColor: '#166534',
+                  borderBottomWidth: 1.5,
+                  borderColor: 'rgba(52, 211, 153, 0.3)',
                   paddingVertical: 12,
                 }}
               >
-                <User size={18} color="#22c55e" />
+                <User size={20} color="#34D399" />
                 <TextInput
-                  style={{ flex: 1, marginLeft: 12, color: 'white', fontSize: 15 }}
+                  style={{ flex: 1, marginLeft: 12, color: '#FFFFFF', fontSize: 15 }}
                   placeholder="Your name"
-                  placeholderTextColor="#166534"
+                  placeholderTextColor="#A7F3D0"
                   value={displayName}
                   onChangeText={setDisplayName}
                 />
               </View>
               {errors.name ? (
-                <Text style={{ color: '#f87171', fontSize: 12, marginTop: 4 }}>{errors.name}</Text>
+                <Text style={{ color: '#F87171', fontSize: 12, marginTop: 4 }}>{errors.name}</Text>
               ) : null}
             </>
           )}
@@ -296,17 +309,17 @@ export default function AuthScreen() {
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              borderBottomWidth: 1,
-              borderColor: '#166534',
+              borderBottomWidth: 1.5,
+              borderColor: 'rgba(52, 211, 153, 0.3)',
               paddingVertical: 12,
               marginTop: isLogin ? 0 : 12,
             }}
           >
-            <Mail size={18} color="#22c55e" />
+            <Mail size={20} color="#34D399" />
             <TextInput
-              style={{ flex: 1, marginLeft: 12, color: 'white', fontSize: 15 }}
+              style={{ flex: 1, marginLeft: 12, color: '#FFFFFF', fontSize: 15 }}
               placeholder="Email address"
-              placeholderTextColor="#166534"
+              placeholderTextColor="#A7F3D0"
               keyboardType="email-address"
               autoCapitalize="none"
               value={email}
@@ -314,38 +327,54 @@ export default function AuthScreen() {
             />
           </View>
           {errors.email ? (
-            <Text style={{ color: '#f87171', fontSize: 12, marginTop: 4 }}>{errors.email}</Text>
+            <Text style={{ color: '#F87171', fontSize: 12, marginTop: 4 }}>{errors.email}</Text>
           ) : null}
 
           <View
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              borderBottomWidth: 1,
-              borderColor: '#166534',
+              borderBottomWidth: 1.5,
+              borderColor: 'rgba(52, 211, 153, 0.3)',
               paddingVertical: 12,
               marginTop: 12,
             }}
           >
-            <Lock size={18} color="#22c55e" />
+            <Lock size={20} color="#34D399" />
             <TextInput
-              style={{ flex: 1, marginLeft: 12, color: 'white', fontSize: 15 }}
+              style={{ flex: 1, marginLeft: 12, color: '#FFFFFF', fontSize: 15 }}
               placeholder="Password"
-              placeholderTextColor="#166534"
+              placeholderTextColor="#A7F3D0"
               secureTextEntry={!showPassword}
               value={password}
               onChangeText={setPassword}
             />
-            <TouchableOpacity onPress={() => setShowPassword(!showPassword)}>
+            <TouchableOpacity
+              onPress={() => setShowPassword(!showPassword)}
+              accessible={true}
+              accessibilityRole="button"
+              accessibilityLabel={showPassword ? 'Hide password' : 'Show password'}
+            >
               {showPassword ? (
-                <EyeOff size={18} color="#166534" />
+                <EyeOff size={20} color="#A7F3D0" />
               ) : (
-                <Eye size={18} color="#166534" />
+                <Eye size={20} color="#A7F3D0" />
               )}
             </TouchableOpacity>
           </View>
+          {!isLogin && (
+            <Text
+              style={{
+                fontSize: 11,
+                marginTop: 4,
+                color: password.length >= 6 ? '#34D399' : 'rgba(167, 243, 208, 0.6)',
+              }}
+            >
+              {password.length >= 6 ? '✓ Password meets 6-character requirement' : '• Password must be at least 6 characters'}
+            </Text>
+          )}
           {errors.password ? (
-            <Text style={{ color: '#f87171', fontSize: 12, marginTop: 4 }}>{errors.password}</Text>
+            <Text style={{ color: '#F87171', fontSize: 12, marginTop: 4 }}>{errors.password}</Text>
           ) : null}
 
           {isLogin && (
@@ -353,7 +382,7 @@ export default function AuthScreen() {
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
-                marginTop: 8,
+                marginTop: 12,
                 alignItems: 'center',
               }}
             >
@@ -362,80 +391,88 @@ export default function AuthScreen() {
                 onPress={() => setRememberMe(!rememberMe)}
               >
                 {rememberMe ? (
-                  <CheckSquare size={16} color="#22c55e" />
+                  <CheckSquare size={18} color="#34D399" />
                 ) : (
-                  <Square size={16} color="#86efac" />
+                  <Square size={18} color="#A7F3D0" />
                 )}
-                <Text style={{ fontSize: 12, color: '#86efac' }}>Remember me</Text>
+                <Text style={{ fontSize: 13, color: '#A7F3D0', fontWeight: '500' }}>Remember me</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => setShowForgotPassword(true)}>
-                <Text style={{ fontSize: 12, color: '#22c55e' }}>Forgot password?</Text>
+                <Text style={{ fontSize: 13, color: '#34D399', fontWeight: 'bold' }}>Forgot password?</Text>
               </TouchableOpacity>
             </View>
           )}
 
           <TouchableOpacity
             style={{
-              marginTop: 24,
-              backgroundColor: '#22c55e',
+              marginTop: 26,
+              backgroundColor: '#10B981',
               height: 52,
               borderRadius: 20,
               alignItems: 'center',
               justifyContent: 'center',
+              shadowColor: '#10B981',
+              shadowOffset: { width: 0, height: 3 },
+              shadowOpacity: 0.3,
+              shadowRadius: 4,
+              elevation: 3,
             }}
             onPress={handleSubmit}
             disabled={loading}
           >
             {loading ? (
-              <ActivityIndicator color="white" size="small" />
+              <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
-              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 }}>
                 {isLogin ? 'Log In' : 'Create Account'}
               </Text>
             )}
           </TouchableOpacity>
 
-          {/* Divider */}
-          <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 20 }}>
-            <View style={{ flex: 1, height: 1, backgroundColor: '#1a3a28' }} />
-            <Text style={{ color: '#166534', fontSize: 12, marginHorizontal: 12 }}>or</Text>
-            <View style={{ flex: 1, height: 1, backgroundColor: '#1a3a28' }} />
+          <View style={{ flexDirection: 'row', alignItems: 'center', marginVertical: 22 }}>
+            <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(52, 211, 153, 0.2)' }} />
+            <Text style={{ color: '#A7F3D0', fontSize: 13, marginHorizontal: 12, fontWeight: '500' }}>or</Text>
+            <View style={{ flex: 1, height: 1, backgroundColor: 'rgba(52, 211, 153, 0.2)' }} />
           </View>
 
-          {/* Google sign-in button */}
           <TouchableOpacity
             style={{
-              height: 48,
+              height: 50,
               borderRadius: 20,
-              borderWidth: 1,
-              borderColor: '#166534',
+              borderWidth: 1.5,
+              borderColor: 'rgba(52, 211, 153, 0.3)',
               flexDirection: 'row',
               alignItems: 'center',
               justifyContent: 'center',
-              gap: 8,
+              gap: 10,
+              backgroundColor: '#071E13',
             }}
             onPress={handleGoogleSignIn}
+            disabled={loading}
+            accessible={true}
+            accessibilityRole="button"
+            accessibilityLabel="Sign in with Google"
           >
             <View
               style={{
-                width: 20,
-                height: 20,
-                borderRadius: 10,
+                width: 22,
+                height: 22,
+                borderRadius: 11,
                 backgroundColor: '#4285F4',
                 alignItems: 'center',
                 justifyContent: 'center',
               }}
             >
-              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 12 }}>G</Text>
+              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 13 }}>G</Text>
             </View>
-            <Text style={{ color: 'white', fontSize: 14 }}>Continue with Google</Text>
+            <Text style={{ color: '#FFFFFF', fontSize: 14.5, fontWeight: '600' }}>Continue with Google</Text>
           </TouchableOpacity>
 
           <TouchableOpacity
-            style={{ marginTop: 20, marginBottom: 8 }}
+            style={{ marginTop: 22, marginBottom: 8 }}
             onPress={() => setIsLogin(!isLogin)}
           >
-            <Text style={{ color: '#22c55e', fontSize: 14, textAlign: 'center' }}>
+            <Text style={{ color: '#34D399', fontSize: 14, textAlign: 'center', fontWeight: 'bold' }}>
               {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Log in'}
             </Text>
           </TouchableOpacity>

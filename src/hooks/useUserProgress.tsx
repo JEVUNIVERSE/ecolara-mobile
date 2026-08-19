@@ -123,13 +123,18 @@ export function UserProgressProvider({ children }: { children: React.ReactNode }
       return;
     }
 
-    const [profileRes, progressRes] = await Promise.all([
-      supabase.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
-      supabase.from('user_progress').select('*').eq('user_id', user.id).maybeSingle(),
-    ]);
+    try {
+      const [profileRes, progressRes] = await Promise.all([
+        supabase.from('profiles').select('*').eq('user_id', user.id).maybeSingle(),
+        supabase.from('user_progress').select('*').eq('user_id', user.id).maybeSingle(),
+      ]);
 
-    setProgress(mapRow(profileRes.data, progressRes.data));
-    setLoaded(true);
+      setProgress(mapRow(profileRes.data, progressRes.data));
+    } catch {
+      // Keep existing progress on network error
+    } finally {
+      setLoaded(true);
+    }
   }, [user]);
 
   // Reload progress whenever the logged-in user changes
@@ -140,45 +145,62 @@ export function UserProgressProvider({ children }: { children: React.ReactNode }
 
   /** Submit quiz results via RPC, complete daily missions, then refresh local state */
   const submitQuiz = async (moduleId: number, correct: number, total: number): Promise<SubmitQuizResponse> => {
-    const { data, error } = await supabase.rpc('submit_quiz_result', {
-      p_module_id: moduleId,
-      p_correct: correct,
-      p_total: total,
-    });
+    try {
+      const { data, error } = await supabase.rpc('submit_quiz_result', {
+        p_module_id: moduleId,
+        p_correct: correct,
+        p_total: total,
+      });
 
-    if (error) throw new Error(error.message);
+      if (error) throw new Error(error.message);
 
-    const result = parseQuizResponse(data, correct, total);
+      const result = parseQuizResponse(data, correct, total);
 
-    // Mission 1: complete any quiz today
-    await supabase.rpc('complete_mission', { p_mission_number: 1 }).then(() => {}, () => {});
+      // Mission 1: complete any quiz today
+      await supabase.rpc('complete_mission', { p_mission_number: 1 }).then(() => {}, () => {});
 
-    // Mission 2: score above 70% on a quiz
-    if (result.percentage > 70) {
-      await supabase.rpc('complete_mission', { p_mission_number: 2 }).then(() => {}, () => {});
+      // Mission 2: score above 70% on a quiz
+      if (result.percentage > 70) {
+        await supabase.rpc('complete_mission', { p_mission_number: 2 }).then(() => {}, () => {});
+      }
+
+      await refresh();
+      return result;
+    } catch (err: any) {
+      throw new Error(err?.message || 'Network error. Please check your connection and try saving again.');
     }
-
-    await refresh();
-    return result;
   };
 
   /** Update the user's display name in the profiles table */
   const setName = async (name: string) => {
     if (!user) return;
-    await supabase.from('profiles').update({ display_name: name }).eq('user_id', user.id);
-    await refresh();
+    try {
+      await supabase.from('profiles').update({ display_name: name }).eq('user_id', user.id);
+      await refresh();
+    } catch {
+      // Update local state fallback
+      setProgress((prev) => ({ ...prev, name }));
+    }
   };
 
   /** Reset all progress for the current user (used from profile settings) */
   const resetProgress = async () => {
-    await supabase.rpc('reset_user_progress');
-    await refresh();
+    try {
+      await supabase.rpc('reset_user_progress');
+      await refresh();
+    } catch {
+      setProgress(defaultProgress);
+    }
   };
 
   /** Update daily streak count on the server */
   const callStreak = async () => {
-    await supabase.rpc('update_daily_streak');
-    await refresh();
+    try {
+      await supabase.rpc('update_daily_streak');
+      await refresh();
+    } catch {
+      // Ignore network errors for streak heartbeat
+    }
   };
 
   return (

@@ -1,6 +1,7 @@
 // Shows all 5 climate learning modules with completion status
 // Tapping a module opens the full lesson content
 import { ScrollView, Text, TouchableOpacity, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { modules } from '../../src/data/modules';
 import { useUserProgress } from '../../src/hooks/useUserProgress';
@@ -8,40 +9,42 @@ import { useUserProgress } from '../../src/hooks/useUserProgress';
 export default function LearnScreen() {
   const router = useRouter();
   const { progress } = useUserProgress();
+  const insets = useSafeAreaInsets();
 
   const completed = progress.completedModules.length;
   const total = modules.length;
   const pct = Math.round((completed / total) * 100);
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: '#0D2818' }} contentContainerStyle={{ paddingBottom: 100 }}>
+    <View style={{ flex: 1, backgroundColor: '#0B2B1B', paddingTop: insets.top }}>
+      <ScrollView style={{ flex: 1, backgroundColor: '#0B2B1B' }} contentContainerStyle={{ paddingBottom: 100 }}>
       {/* Header */}
       <View style={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: 8 }}>
-        <Text style={{ color: 'white', fontSize: 22, fontWeight: 'bold' }}>Climate Modules</Text>
-        <Text style={{ color: '#86efac', fontSize: 13, marginTop: 2 }}>Your learning journey</Text>
+        <Text style={{ color: '#FFFFFF', fontSize: 24, fontWeight: 'bold' }}>Climate Modules</Text>
+        <Text style={{ color: '#A7F3D0', fontSize: 14, marginTop: 3 }}>Your interactive learning journey</Text>
       </View>
 
       {/* Progress summary */}
       <View
         style={{
           marginHorizontal: 16,
-          marginTop: 16,
-          backgroundColor: '#1a3a28',
+          marginTop: 14,
+          backgroundColor: '#16422B',
           borderRadius: 24,
           padding: 20,
-          borderWidth: 0.5,
-          borderColor: 'rgba(20,83,45,0.5)',
+          borderWidth: 1,
+          borderColor: 'rgba(52, 211, 153, 0.25)',
         }}
       >
-        <Text style={{ color: 'white', fontWeight: '600', fontSize: 15 }}>
+        <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 }}>
           {completed}/{total} modules completed
         </Text>
-        <View style={{ height: 8, backgroundColor: '#052e16', borderRadius: 4, marginTop: 10 }}>
+        <View style={{ height: 8, backgroundColor: '#071E13', borderRadius: 4, marginTop: 12, overflow: 'hidden' }}>
           <View
             style={{
               width: `${pct}%`,
               height: 8,
-              backgroundColor: '#22c55e',
+              backgroundColor: '#34D399',
               borderRadius: 4,
             }}
           />
@@ -49,7 +52,7 @@ export default function LearnScreen() {
       </View>
 
       {/* Module cards */}
-      <View style={{ paddingHorizontal: 16, marginTop: 16, gap: 12 }}>
+      <View style={{ paddingHorizontal: 16, marginTop: 18, gap: 14 }}>
         {modules.map((module) => {
           const isCompleted = progress.completedModules.includes(module.id);
           const score = progress.quizScores[module.id];
@@ -59,33 +62,40 @@ export default function LearnScreen() {
               key={module.id}
               onPress={() => router.push(`/module/${module.id}`)}
               style={{
-                backgroundColor: '#1a3a28',
+                backgroundColor: '#16422B',
                 borderRadius: 24,
                 padding: 20,
-                borderWidth: 0.5,
-                borderColor: 'rgba(20,83,45,0.5)',
+                borderWidth: 1,
+                borderColor: isCompleted ? 'rgba(52, 211, 153, 0.4)' : 'rgba(52, 211, 153, 0.25)',
+                shadowColor: '#000',
+                shadowOffset: { width: 0, height: 2 },
+                shadowOpacity: 0.2,
+                shadowRadius: 4,
+                elevation: 2,
               }}
             >
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                <Text style={{ fontSize: 40 }}>{module.icon}</Text>
+                <Text style={{ fontSize: 42 }}>{module.icon}</Text>
                 {isCompleted && (
                   <View
                     style={{
-                      backgroundColor: '#052e16',
-                      borderRadius: 12,
-                      paddingHorizontal: 10,
-                      paddingVertical: 4,
+                      backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                      borderRadius: 14,
+                      paddingHorizontal: 12,
+                      paddingVertical: 5,
+                      borderWidth: 0.5,
+                      borderColor: '#34D399',
                     }}
                   >
-                    <Text style={{ color: '#22c55e', fontSize: 12, fontWeight: 'bold' }}>{score}%</Text>
+                    <Text style={{ color: '#34D399', fontSize: 13, fontWeight: 'bold' }}>{score}% Score</Text>
                   </View>
                 )}
               </View>
 
-              <Text style={{ color: 'white', fontSize: 17, fontWeight: 'bold', marginTop: 8 }}>
+              <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', marginTop: 10 }}>
                 {module.title}
               </Text>
-              <Text style={{ color: '#86efac', fontSize: 13, marginTop: 4, lineHeight: 18 }}>
+              <Text style={{ color: '#A7F3D0', fontSize: 13.5, marginTop: 4, lineHeight: 20 }}>
                 {module.description}
               </Text>
 
@@ -94,22 +104,23 @@ export default function LearnScreen() {
                   flexDirection: 'row',
                   justifyContent: 'space-between',
                   alignItems: 'center',
-                  marginTop: 14,
+                  marginTop: 16,
                 }}
               >
-                <Text style={{ color: '#166534', fontSize: 11 }}>Module {module.id}</Text>
+                <Text style={{ color: '#34D399', fontSize: 12, fontWeight: 'bold' }}>Module {module.id}</Text>
                 <View
                   style={{
-                    backgroundColor: isCompleted ? '#052e16' : '#0a1f10',
+                    backgroundColor: isCompleted ? '#071E13' : 'rgba(167, 243, 208, 0.1)',
                     borderRadius: 12,
-                    paddingHorizontal: 10,
-                    paddingVertical: 4,
+                    paddingHorizontal: 12,
+                    paddingVertical: 5,
                   }}
                 >
                   <Text
                     style={{
-                      color: isCompleted ? '#22c55e' : '#166534',
-                      fontSize: 11,
+                      color: isCompleted ? '#34D399' : '#A7F3D0',
+                      fontSize: 12,
+                      fontWeight: '600',
                     }}
                   >
                     {isCompleted ? '✓ Complete' : 'Not started'}
@@ -121,5 +132,6 @@ export default function LearnScreen() {
         })}
       </View>
     </ScrollView>
+    </View>
   );
 }

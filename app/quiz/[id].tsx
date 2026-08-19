@@ -9,7 +9,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import { modules } from '../../src/data/modules';
@@ -19,9 +19,9 @@ import type { SubmitQuizResponse } from '../../src/hooks/useUserProgress';
 import { useUserProgress } from '../../src/hooks/useUserProgress';
 
 const DIFFICULTY_COLORS = {
-  easy: { bg: 'rgba(5,46,22,0.8)', text: '#22c55e' },
-  medium: { bg: 'rgba(66,32,6,0.8)', text: '#fbbf24' },
-  hard: { bg: 'rgba(63,15,15,0.8)', text: '#ef4444' },
+  easy: { bg: 'rgba(16, 185, 129, 0.2)', text: '#34D399' },
+  medium: { bg: 'rgba(251, 191, 36, 0.2)', text: '#FBBF24' },
+  hard: { bg: 'rgba(239, 68, 68, 0.2)', text: '#F87171' },
 };
 
 export default function QuizScreen() {
@@ -29,6 +29,7 @@ export default function QuizScreen() {
   const router = useRouter();
   const moduleId = Number(id);
   const { progress, submitQuiz } = useUserProgress();
+  const insets = useSafeAreaInsets();
 
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -99,11 +100,11 @@ export default function QuizScreen() {
 
   if (!module || questions.length === 0) {
     return (
-      <SafeAreaView
-        style={{ flex: 1, backgroundColor: '#0D2818', alignItems: 'center', justifyContent: 'center' }}
+      <View
+        style={{ flex: 1, backgroundColor: '#0B2B1B', alignItems: 'center', justifyContent: 'center', paddingTop: insets.top }}
       >
-        <ActivityIndicator color="#22c55e" />
-      </SafeAreaView>
+        <ActivityIndicator color="#34D399" size="large" />
+      </View>
     );
   }
 
@@ -114,117 +115,130 @@ export default function QuizScreen() {
   // Results screen after all questions answered
   if (showResults) {
     return (
-      <ScrollView
-        style={{ flex: 1, backgroundColor: '#0D2818' }}
-        contentContainerStyle={{ alignItems: 'center', paddingVertical: 40, paddingHorizontal: 24 }}
-      >
-        <Text style={{ fontSize: 64, fontWeight: 'bold', color: 'white', textAlign: 'center' }}>
-          {correctCount}/{questions.length}
-        </Text>
-        <Text style={{ fontSize: 28, color: '#22c55e', marginTop: 4, textAlign: 'center' }}>
-          {quizResult?.percentage ?? 0}%
-        </Text>
-
-        <View
-          style={{
-            backgroundColor: 'rgba(66,32,6,0.8)',
-            borderRadius: 20,
-            paddingHorizontal: 20,
-            paddingVertical: 10,
-            marginTop: 20,
-          }}
+      <View style={{ flex: 1, backgroundColor: '#0B2B1B', paddingTop: insets.top }}>
+        <ScrollView
+          style={{ flex: 1, backgroundColor: '#0B2B1B' }}
+          contentContainerStyle={{ alignItems: 'center', paddingVertical: 48, paddingHorizontal: 24 }}
         >
-          <Text style={{ color: '#fbbf24', fontSize: 16, fontWeight: 'bold' }}>
-            +{quizResult?.pointsAwarded ?? 0} EcoPoints
+          <Text style={{ fontSize: 64, fontWeight: 'bold', color: '#FFFFFF', textAlign: 'center' }}>
+            {correctCount}/{questions.length}
           </Text>
-        </View>
+          <Text style={{ fontSize: 32, fontWeight: 'bold', color: '#34D399', marginTop: 4, textAlign: 'center' }}>
+            {quizResult?.percentage ?? 0}%
+          </Text>
 
-        <Text
-          style={{
-            color: '#86efac',
-            textAlign: 'center',
-            marginTop: 16,
-            fontSize: 15,
-          }}
-        >
-          {quizResult?.feedbackMessage}
-        </Text>
-
-        {(quizResult?.newBadges?.length ?? 0) > 0 && (
-          <View style={{ alignItems: 'center', marginTop: 20 }}>
-            <Text style={{ color: '#fbbf24', fontWeight: 'bold', fontSize: 16 }}>
-              🏆 New Badge Earned!
+          <View
+            style={{
+              backgroundColor: 'rgba(251, 191, 36, 0.15)',
+              borderRadius: 20,
+              paddingHorizontal: 24,
+              paddingVertical: 12,
+              marginTop: 20,
+              borderWidth: 1,
+              borderColor: 'rgba(251, 191, 36, 0.4)',
+            }}
+          >
+            <Text style={{ color: '#FBBF24', fontSize: 18, fontWeight: 'bold' }}>
+              +{quizResult?.pointsAwarded ?? 0} EcoPoints
             </Text>
-            {quizResult!.newBadges.map((b) => (
-              <Text key={b} style={{ color: 'white', textAlign: 'center', marginTop: 4 }}>
-                {b}
-              </Text>
-            ))}
           </View>
-        )}
 
-        <Text style={{ color: '#166534', fontSize: 13, marginTop: 12 }}>
-          Next quiz: {quizResult?.nextDifficulty} difficulty
-        </Text>
+          <Text
+            style={{
+              color: '#A7F3D0',
+              textAlign: 'center',
+              marginTop: 20,
+              fontSize: 16,
+              lineHeight: 22,
+            }}
+          >
+            {quizResult?.feedbackMessage}
+          </Text>
 
-        <View style={{ paddingHorizontal: 24, gap: 12, marginTop: 32, width: '100%' }}>
-          <TouchableOpacity
-            style={{
-              backgroundColor: '#22c55e',
-              height: 52,
-              borderRadius: 20,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            onPress={() => router.replace('/(tabs)/home')}
-          >
-            <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>Go Home</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={{
-              borderWidth: 1.5,
-              borderColor: '#166534',
-              height: 52,
-              borderRadius: 20,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-            onPress={loadQuestions}
-          >
-            <Text style={{ color: '#86efac', fontWeight: '600', fontSize: 16 }}>Try Again</Text>
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
+          {(quizResult?.newBadges?.length ?? 0) > 0 && (
+            <View style={{ alignItems: 'center', marginTop: 24 }}>
+              <Text style={{ color: '#FBBF24', fontWeight: 'bold', fontSize: 18 }}>
+                🏆 New Badge Earned!
+              </Text>
+              {quizResult!.newBadges.map((b) => (
+                <Text key={b} style={{ color: '#FFFFFF', textAlign: 'center', marginTop: 4, fontSize: 15 }}>
+                  {b}
+                </Text>
+              ))}
+            </View>
+          )}
+
+          <Text style={{ color: '#A7F3D0', fontSize: 14, marginTop: 16, fontWeight: '500' }}>
+            Next quiz: {quizResult?.nextDifficulty} difficulty
+          </Text>
+
+          <View style={{ paddingHorizontal: 16, gap: 12, marginTop: 36, width: '100%' }}>
+            <TouchableOpacity
+              style={{
+                backgroundColor: '#10B981',
+                height: 52,
+                borderRadius: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
+                shadowColor: '#10B981',
+                shadowOffset: { width: 0, height: 3 },
+                shadowOpacity: 0.3,
+                shadowRadius: 4,
+                elevation: 3,
+              }}
+              onPress={() => router.replace('/(tabs)/home')}
+            >
+              <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 }}>Go Home</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                borderWidth: 1.5,
+                borderColor: 'rgba(52, 211, 153, 0.4)',
+                height: 52,
+                borderRadius: 20,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: '#16422B',
+              }}
+              onPress={loadQuestions}
+            >
+              <Text style={{ color: '#34D399', fontWeight: 'bold', fontSize: 16 }}>Try Again</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      </View>
     );
   }
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#0D2818' }}>
+    <View style={{ flex: 1, backgroundColor: '#0B2B1B', paddingTop: insets.top }}>
       {/* Quiz header */}
       <View
         style={{
           paddingHorizontal: 16,
-          paddingVertical: 12,
+          paddingVertical: 14,
           flexDirection: 'row',
           justifyContent: 'space-between',
           alignItems: 'center',
         }}
       >
         <TouchableOpacity onPress={confirmExit}>
-          <ArrowLeft size={20} color="#22c55e" />
+          <ArrowLeft size={22} color="#34D399" />
         </TouchableOpacity>
-        <Text style={{ color: '#86efac', fontSize: 14 }}>
+        <Text style={{ color: '#A7F3D0', fontSize: 15, fontWeight: 'bold' }}>
           Question {currentIndex + 1}/{questions.length}
         </Text>
         <View
           style={{
             backgroundColor: diffStyle.bg,
             borderRadius: 12,
-            paddingHorizontal: 8,
-            paddingVertical: 4,
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderWidth: 0.5,
+            borderColor: diffStyle.text,
           }}
         >
-          <Text style={{ color: diffStyle.text, fontSize: 10, fontWeight: 'bold' }}>
+          <Text style={{ color: diffStyle.text, fontSize: 11, fontWeight: 'bold' }}>
             {difficulty.toUpperCase()}
           </Text>
         </View>
@@ -233,18 +247,19 @@ export default function QuizScreen() {
       {/* Progress bar */}
       <View
         style={{
-          height: 4,
-          backgroundColor: '#052e16',
+          height: 6,
+          backgroundColor: '#071E13',
           marginHorizontal: 16,
-          borderRadius: 2,
+          borderRadius: 3,
+          overflow: 'hidden',
         }}
       >
         <View
           style={{
             width: `${((currentIndex + 1) / questions.length) * 100}%`,
-            height: 4,
-            backgroundColor: '#22c55e',
-            borderRadius: 2,
+            height: 6,
+            backgroundColor: '#34D399',
+            borderRadius: 3,
           }}
         />
       </View>
@@ -253,35 +268,40 @@ export default function QuizScreen() {
       <View
         style={{
           marginHorizontal: 16,
-          marginTop: 16,
-          backgroundColor: '#1a3a28',
+          marginTop: 18,
+          backgroundColor: '#16422B',
           borderRadius: 24,
           padding: 20,
-          borderWidth: 0.5,
-          borderColor: 'rgba(20,83,45,0.5)',
+          borderWidth: 1,
+          borderColor: 'rgba(52, 211, 153, 0.25)',
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 2 },
+          shadowOpacity: 0.2,
+          shadowRadius: 4,
+          elevation: 2,
         }}
       >
-        <Text style={{ color: 'white', fontSize: 18, fontWeight: '600', lineHeight: 26 }}>
+        <Text style={{ color: '#FFFFFF', fontSize: 18, fontWeight: 'bold', lineHeight: 26 }}>
           {currentQuestion.question}
         </Text>
       </View>
 
       {/* Answer options */}
-      <View style={{ paddingHorizontal: 16, marginTop: 16, gap: 10 }}>
+      <View style={{ paddingHorizontal: 16, marginTop: 18, gap: 12 }}>
         {currentQuestion.options.map((option, index) => {
-          let bgColor = '#1a3a28';
-          let borderColor = 'rgba(20,83,45,0.5)';
+          let bgColor = '#16422B';
+          let borderColor = 'rgba(52, 211, 153, 0.25)';
 
           if (isAnswered) {
             const isCorrectOption = index === currentQuestion.correctIndex;
             const isSelected = index === selectedAnswer;
             if (isCorrectOption) {
-              bgColor = 'rgba(5,46,22,0.8)';
-              borderColor = '#22c55e';
+              bgColor = 'rgba(16, 185, 129, 0.25)';
+              borderColor = '#34D399';
             }
             if (isSelected && !isCorrectOption) {
-              bgColor = 'rgba(63,15,15,0.8)';
-              borderColor = '#ef4444';
+              bgColor = 'rgba(239, 68, 68, 0.25)';
+              borderColor = '#F87171';
             }
           }
 
@@ -295,27 +315,27 @@ export default function QuizScreen() {
                 alignItems: 'center',
                 gap: 12,
                 backgroundColor: bgColor,
-                borderRadius: 24,
+                borderRadius: 22,
                 padding: 16,
-                borderWidth: 0.5,
+                borderWidth: 1,
                 borderColor,
               }}
             >
               <View
                 style={{
-                  width: 32,
-                  height: 32,
-                  borderRadius: 16,
-                  backgroundColor: '#0a1f10',
+                  width: 34,
+                  height: 34,
+                  borderRadius: 17,
+                  backgroundColor: '#071E13',
                   alignItems: 'center',
                   justifyContent: 'center',
                 }}
               >
-                <Text style={{ color: '#22c55e', fontWeight: 'bold' }}>
+                <Text style={{ color: '#34D399', fontWeight: 'bold', fontSize: 14 }}>
                   {['A', 'B', 'C', 'D'][index]}
                 </Text>
               </View>
-              <Text style={{ color: 'white', fontSize: 15, flex: 1 }}>{option}</Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 15, flex: 1, fontWeight: '500' }}>{option}</Text>
             </TouchableOpacity>
           );
         })}
@@ -326,22 +346,24 @@ export default function QuizScreen() {
         <View
           style={{
             marginHorizontal: 16,
-            marginTop: 12,
-            backgroundColor: '#0a1f10',
-            borderRadius: 16,
+            marginTop: 14,
+            backgroundColor: '#071E13',
+            borderRadius: 18,
             padding: 16,
+            borderWidth: 1,
+            borderColor: isCorrect ? 'rgba(52, 211, 153, 0.3)' : 'rgba(239, 68, 68, 0.3)',
           }}
         >
           <Text
             style={{
-              color: isCorrect ? '#22c55e' : '#f87171',
+              color: isCorrect ? '#34D399' : '#F87171',
               fontWeight: 'bold',
-              fontSize: 15,
+              fontSize: 16,
             }}
           >
             {isCorrect ? '✓ Correct!' : '✗ Not quite'}
           </Text>
-          <Text style={{ color: '#86efac', fontSize: 13, lineHeight: 19, marginTop: 6 }}>
+          <Text style={{ color: '#A7F3D0', fontSize: 13.5, lineHeight: 20, marginTop: 6 }}>
             {currentQuestion.explanation}
           </Text>
         </View>
@@ -349,28 +371,33 @@ export default function QuizScreen() {
 
       {/* Next / See Results button */}
       {isAnswered && (
-        <View style={{ marginHorizontal: 16, marginTop: 16 }}>
+        <View style={{ marginHorizontal: 16, marginTop: 18 }}>
           <TouchableOpacity
             style={{
-              backgroundColor: '#22c55e',
+              backgroundColor: '#10B981',
               height: 52,
               borderRadius: 20,
               alignItems: 'center',
               justifyContent: 'center',
+              shadowColor: '#10B981',
+              shadowOffset: { width: 0, height: 3 },
+              shadowOpacity: 0.3,
+              shadowRadius: 4,
+              elevation: 3,
             }}
             onPress={handleNext}
             disabled={submitting}
           >
             {submitting ? (
-              <ActivityIndicator color="white" size="small" />
+              <ActivityIndicator color="#FFFFFF" size="small" />
             ) : (
-              <Text style={{ color: 'white', fontWeight: 'bold', fontSize: 16 }}>
+              <Text style={{ color: '#FFFFFF', fontWeight: 'bold', fontSize: 16 }}>
                 {currentIndex < questions.length - 1 ? 'Next Question' : 'See Results'}
               </Text>
             )}
           </TouchableOpacity>
         </View>
       )}
-    </SafeAreaView>
+    </View>
   );
 }
